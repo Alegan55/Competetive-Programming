@@ -1,0 +1,72 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+struct FlatTrie {
+    int alpha;
+    char base;
+    vector<vector<int>> next;
+    vector<int> endCnt;
+    vector<int> prefCnt;
+
+    FlatTrie(int maxNodes, int alpha = 26, char base = 'a')
+        : alpha(alpha), base(base),
+          next(1, vector<int>(alpha, 0)),
+          endCnt(1, 0),
+          prefCnt(1, 0) {
+        next.reserve(maxNodes);
+        endCnt.reserve(maxNodes);
+        prefCnt.reserve(maxNodes);
+    }
+
+    int newNode() {
+        next.emplace_back(alpha, 0);
+        endCnt.push_back(0);
+        prefCnt.push_back(0);
+        return static_cast<int>(next.size()) - 1;
+    }
+
+    void insert(const string& s) {
+        int u = 0;
+        for (char ch : s) {
+            int c = ch - base;
+            if (next[u][c] == 0) {
+                int v = newNode();
+                next[u][c] = v;
+            }
+            u = next[u][c];
+            prefCnt[u]++;
+        }
+        endCnt[u]++;
+    }
+
+    int countEqual(const string& s) const {
+        int u = 0;
+        for (char ch : s) {
+            int c = ch - base;
+            if (next[u][c] == 0) return 0;
+            u = next[u][c];
+        }
+        return endCnt[u];
+    }
+
+    int countPrefix(const string& s) const {
+        int u = 0;
+        for (char ch : s) {
+            int c = ch - base;
+            if (next[u][c] == 0) return 0;
+            u = next[u][c];
+        }
+        return prefCnt[u];
+    }
+
+    void erase(const string& s) {
+        if (countEqual(s) == 0) return;
+        int u = 0;
+        for (char ch : s) {
+            int c = ch - base;
+            u = next[u][c];
+            prefCnt[u]--;
+        }
+        endCnt[u]--;
+    }
+};
