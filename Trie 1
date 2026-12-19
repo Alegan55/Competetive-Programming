@@ -1,104 +1,79 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-class TrieNode {
-public:
-    vector<TrieNode*> children;
-    bool isEnd;
+struct Node {
+    Node* links[26];
+    bool flag = false;
 
-    TrieNode() {
-        children.assign(26, nullptr);
-        isEnd = false;
+    Node() {
+        for (int i = 0; i < 26; i++) {
+            links[i] = nullptr;
+        }
+    }
+
+    bool containsKey(char ch) {
+        return links[ch - 'a'] != nullptr;
+    }
+
+    void put(char ch, Node* node) {
+        links[ch - 'a'] = node;
+    }
+
+    Node* get(char ch) {
+        return links[ch - 'a'];
+    }
+
+    void setEnd() {
+        flag = true;
+    }
+
+    bool isEnd() {
+        return flag;
     }
 };
 
-class Solution {
+class Trie {
 private:
-    TrieNode* root;
-
-    int getIndex(char ch) {
-        return ch - 'a';
-    }
+    Node* root;
 
 public:
-    Solution() {
-        root = new TrieNode();
+    Trie() {
+        root = new Node();
     }
 
-    /*
-    Inserts a word into the Trie.
-    */
-    void insert(string word) {
-        TrieNode* current = root;
-
+    // Time: O(L), Space: O(L) worst case
+    void insert(const string& word) {
+        Node* node = root;
         for (char ch : word) {
-            int index = getIndex(ch);
-
-            // Create a new node when the current character path is missing.
-            if (current->children[index] == nullptr) {
-                current->children[index] = new TrieNode();
+            if (!node->containsKey(ch)) {
+                node->put(ch, new Node());
             }
-
-            current = current->children[index];
+            node = node->get(ch);
         }
-
-        // Mark the last node so this path is treated as a complete word.
-        current->isEnd = true;
+        node->setEnd();
     }
 
-    /*
-    Checks whether a complete word exists in the Trie.
-    */
-    bool search(string word) {
-        TrieNode* current = root;
-
+    // Time: O(L), Space: O(1)
+    bool search(const string& word) {
+        Node* node = root;
         for (char ch : word) {
-            int index = getIndex(ch);
-
-            // If the next character path is missing, the word is not present.
-            if (current->children[index] == nullptr) {
+            if (!node->containsKey(ch)) {
                 return false;
             }
-
-            current = current->children[index];
+            node = node->get(ch);
         }
-
-        // A full word exists only if the last node is marked as an ending node.
-        return current->isEnd;
+        return node->isEnd();
     }
 
-    /*
-    Checks whether any stored word starts with the given prefix.
-    */
-    bool startsWith(string prefix) {
-        TrieNode* current = root;
-
+    // Time: O(L), Space: O(1)
+    bool startsWith(const string& prefix) {
+        Node* node = root;
         for (char ch : prefix) {
-            int index = getIndex(ch);
-
-            // Prefix matching fails as soon as one required path is missing.
-            if (current->children[index] == nullptr) {
+            if (!node->containsKey(ch)) {
                 return false;
             }
-
-            current = current->children[index];
+            node = node->get(ch);
         }
-
         return true;
     }
 };
-
-// Driver code starts
-int main() {
-    Solution trie;
-
-    trie.insert("apple");
-    cout << boolalpha;
-    cout << trie.search("apple") << "\n";
-    cout << trie.search("app") << "\n";
-    cout << trie.startsWith("app") << "\n";
-    trie.insert("app");
-    cout << trie.search("app") << "\n";
-
-    return 0;
-}
