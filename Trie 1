@@ -1,0 +1,104 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+class TrieNode {
+public:
+    vector<TrieNode*> children;
+    bool isEnd;
+
+    TrieNode() {
+        children.assign(26, nullptr);
+        isEnd = false;
+    }
+};
+
+class Solution {
+private:
+    TrieNode* root;
+
+    int getIndex(char ch) {
+        return ch - 'a';
+    }
+
+public:
+    Solution() {
+        root = new TrieNode();
+    }
+
+    /*
+    Inserts a word into the Trie.
+    */
+    void insert(string word) {
+        TrieNode* current = root;
+
+        for (char ch : word) {
+            int index = getIndex(ch);
+
+            // Create a new node when the current character path is missing.
+            if (current->children[index] == nullptr) {
+                current->children[index] = new TrieNode();
+            }
+
+            current = current->children[index];
+        }
+
+        // Mark the last node so this path is treated as a complete word.
+        current->isEnd = true;
+    }
+
+    /*
+    Checks whether a complete word exists in the Trie.
+    */
+    bool search(string word) {
+        TrieNode* current = root;
+
+        for (char ch : word) {
+            int index = getIndex(ch);
+
+            // If the next character path is missing, the word is not present.
+            if (current->children[index] == nullptr) {
+                return false;
+            }
+
+            current = current->children[index];
+        }
+
+        // A full word exists only if the last node is marked as an ending node.
+        return current->isEnd;
+    }
+
+    /*
+    Checks whether any stored word starts with the given prefix.
+    */
+    bool startsWith(string prefix) {
+        TrieNode* current = root;
+
+        for (char ch : prefix) {
+            int index = getIndex(ch);
+
+            // Prefix matching fails as soon as one required path is missing.
+            if (current->children[index] == nullptr) {
+                return false;
+            }
+
+            current = current->children[index];
+        }
+
+        return true;
+    }
+};
+
+// Driver code starts
+int main() {
+    Solution trie;
+
+    trie.insert("apple");
+    cout << boolalpha;
+    cout << trie.search("apple") << "\n";
+    cout << trie.search("app") << "\n";
+    cout << trie.startsWith("app") << "\n";
+    trie.insert("app");
+    cout << trie.search("app") << "\n";
+
+    return 0;
+}
