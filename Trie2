@@ -1,0 +1,109 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+struct Node {
+    Node* links[26] = {nullptr};
+    int cntEndWith = 0;
+    int cntPrefix = 0;
+
+    bool containsKey(char ch) const {
+        return links[ch - 'a'] != nullptr;
+    }
+
+    void put(char ch, Node* node) {
+        links[ch - 'a'] = node;
+    }
+
+    Node* get(char ch) const {
+        return links[ch - 'a'];
+    }
+
+    void increaseEnd() {
+        cntEndWith++;
+    }
+
+    void increasePrefix() {
+        cntPrefix++;
+    }
+
+    void deleteEnd() {
+        cntEndWith--;
+    }
+
+    void reducePrefix() {
+        cntPrefix--;
+    }
+
+    bool isEnd() const {
+        return cntEndWith > 0;
+    }
+};
+
+class Trie {
+private:
+    Node* root;
+
+public:
+    Trie() {
+        root = new Node();
+    }
+
+    void insert(const string& word) {
+        Node* node = root;
+        for (char ch : word) {
+            if (!node->containsKey(ch)) {
+                node->put(ch, new Node());
+            }
+            node = node->get(ch);
+            node->increasePrefix();
+        }
+        node->increaseEnd();
+    }
+
+    bool search(const string& word) const {
+        Node* node = root;
+        for (char ch : word) {
+            if (!node->containsKey(ch)) return false;
+            node = node->get(ch);
+        }
+        return node->isEnd();
+    }
+
+    bool startsWith(const string& prefix) const {
+        Node* node = root;
+        for (char ch : prefix) {
+            if (!node->containsKey(ch)) return false;
+            node = node->get(ch);
+        }
+        return true;
+    }
+
+    int countWordsEqualTo(const string& word) const {
+        Node* node = root;
+        for (char ch : word) {
+            if (!node->containsKey(ch)) return 0;
+            node = node->get(ch);
+        }
+        return node->cntEndWith;
+    }
+
+    int countWordsStartingWith(const string& prefix) const {
+        Node* node = root;
+        for (char ch : prefix) {
+            if (!node->containsKey(ch)) return 0;
+            node = node->get(ch);
+        }
+        return node->cntPrefix;
+    }
+
+    // Assumes word exists (or no-op safely if missing)
+    void erase(const string& word) {
+        if (countWordsEqualTo(word) == 0) return;
+        Node* node = root;
+        for (char ch : word) {
+            node = node->get(ch);
+            node->reducePrefix();
+        }
+        node->deleteEnd();
+    }
+};
