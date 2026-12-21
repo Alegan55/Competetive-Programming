@@ -1,0 +1,50 @@
+#include <string>
+#include <vector>
+using namespace std;
+
+class KMP {
+public:
+    static vector<int> buildLPS(const string& p) {
+        int m = static_cast<int>(p.size());
+        vector<int> lps(m, 0);
+        int len = 0;
+
+        for (int i = 1; i < m; ) {
+            if (p[i] == p[len]) {
+                lps[i++] = ++len;
+            } else if (len > 0) {
+                len = lps[len - 1];
+            } else {
+                lps[i++] = 0;
+            }
+        }
+        return lps;
+    }
+
+    static vector<int> search(const string& text, const string& pattern) {
+        vector<int> matches;
+        int n = static_cast<int>(text.size());
+        int m = static_cast<int>(pattern.size());
+        if (m == 0 || m > n) return matches;
+
+        vector<int> lps = buildLPS(pattern);
+        int i = 0; // index in text
+        int j = 0; // index in pattern
+
+        while (i < n) {
+            if (text[i] == pattern[j]) {
+                ++i;
+                ++j;
+                if (j == m) {
+                    matches.push_back(i - m);
+                    j = lps[j - 1]; // allow overlapping matches
+                }
+            } else if (j > 0) {
+                j = lps[j - 1];
+            } else {
+                ++i;
+            }
+        }
+        return matches;
+    }
+};
