@@ -1,0 +1,60 @@
+#include <string>
+#include <utility>
+#include <vector>
+using namespace std;
+
+class PatternMatcher {
+private:
+    static constexpr long long MOD1 = 1000000007LL;
+    static constexpr long long MOD2 = 1000000009LL;
+    static constexpr long long BASE = 911382323LL;
+
+    struct RollingHash {
+        int n;
+        vector<long long> h1, h2, p1, p2;
+
+        explicit RollingHash(const string& s) : n(static_cast<int>(s.size())) {
+            h1.assign(n + 1, 0);
+            h2.assign(n + 1, 0);
+            p1.assign(n + 1, 1);
+            p2.assign(n + 1, 1);
+
+            for (int i = 0; i < n; ++i) {
+                long long val = static_cast<unsigned char>(s[i]) + 1;
+                h1[i + 1] = (h1[i] * BASE + val) % MOD1;
+                h2[i + 1] = (h2[i] * BASE + val) % MOD2;
+                p1[i + 1] = (p1[i] * BASE) % MOD1;
+                p2[i + 1] = (p2[i] * BASE) % MOD2;
+            }
+        }
+
+        pair<long long, long long> get(int l, int r) const {
+            long long x1 = (h1[r] - (h1[l] * p1[r - l]) % MOD1) % MOD1;
+            long long x2 = (h2[r] - (h2[l] * p2[r - l]) % MOD2) % MOD2;
+            if (x1 < 0) x1 += MOD1;
+            if (x2 < 0) x2 += MOD2;
+            return {x1, x2};
+        }
+    };
+
+public:
+    vector<int> findOccurrences(const string& text, const string& pattern) {
+        vector<int> ans;
+        int n = static_cast<int>(text.size());
+        int m = static_cast<int>(pattern.size());
+        if (m == 0 || m > n) return ans;
+
+        RollingHash rhText(text);
+        RollingHash rhPat(pattern);
+        auto target = rhPat.get(0, m);
+
+        for (int i = 0; i + m <= n; ++i) {
+            if (rhText.get(i, i + m) == target) {
+                if (text.compare(i, m, pattern) == 0) {
+                    ans.push_back(i);
+                }
+            }
+        }
+        return ans;
+    }
+};
