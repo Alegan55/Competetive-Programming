@@ -1,0 +1,62 @@
+#include <string>
+#include <utility>
+#include <vector>
+using namespace std;
+
+class RabinKarp {
+private:
+    static constexpr long long MOD1 = 1000000007LL;
+    static constexpr long long MOD2 = 1000000009LL;
+    static constexpr long long BASE = 911382323LL;
+
+    static long long modNorm(long long x, long long mod) {
+        x %= mod;
+        if (x < 0) x += mod;
+        return x;
+    }
+
+public:
+    vector<int> search(const string& text, const string& pattern) const {
+        vector<int> ans;
+        int n = static_cast<int>(text.size());
+        int m = static_cast<int>(pattern.size());
+        if (m == 0 || m > n) return ans;
+
+        long long high1 = 1, high2 = 1;
+        for (int i = 0; i < m - 1; ++i) {
+            high1 = (high1 * BASE) % MOD1;
+            high2 = (high2 * BASE) % MOD2;
+        }
+
+        long long pat1 = 0, pat2 = 0;
+        long long win1 = 0, win2 = 0;
+        for (int i = 0; i < m; ++i) {
+            long long pv = static_cast<unsigned char>(pattern[i]) + 1;
+            long long tv = static_cast<unsigned char>(text[i]) + 1;
+            pat1 = (pat1 * BASE + pv) % MOD1;
+            pat2 = (pat2 * BASE + pv) % MOD2;
+            win1 = (win1 * BASE + tv) % MOD1;
+            win2 = (win2 * BASE + tv) % MOD2;
+        }
+
+        for (int i = 0; i + m <= n; ++i) {
+            if (win1 == pat1 && win2 == pat2) {
+                if (text.compare(i, m, pattern) == 0) {
+                    ans.push_back(i);
+                }
+            }
+            if (i + m < n) {
+                long long outVal = static_cast<unsigned char>(text[i]) + 1;
+                long long inVal  = static_cast<unsigned char>(text[i + m]) + 1;
+
+                win1 = modNorm(win1 - (outVal * high1) % MOD1, MOD1);
+                win1 = (win1 * BASE + inVal) % MOD1;
+
+                win2 = modNorm(win2 - (outVal * high2) % MOD2, MOD2);
+                win2 = (win2 * BASE + inVal) % MOD2;
+            }
+        }
+
+        return ans;
+    }
+};
